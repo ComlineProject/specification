@@ -6,7 +6,7 @@ proven, the formats of these files, and the catalog of names they share. A runti
 tool implements against this repository, and pins it like any other
 dependency. Comline's own runtimes do the same.
 
-Version: **0.15** ([`VERSION`](VERSION)). While Comline is in its early days
+Version: **0.16** ([`VERSION`](VERSION)). While Comline is in its early days
 (0.x), a minor version may change anything, and the change is named in the
 pull request that makes it and in [the changes](#changes) below.
 
@@ -233,6 +233,23 @@ What an implementation answers, and how its answers are judged:
 
 ### Changes
 
+- **0.16:** guarantee chains in the compiler cases (core#314, core#222;
+  core#224): a protocol's `chains`, optional, state for a guarantee it gives
+  up the path to each cause, package by package: the `hops` in the full
+  namespace (`c::api::Order.blob`), the `cause` (its kind, and the type for a
+  value without a maximum or a depth), for each package on the chain whether it
+  was `asked` and whether it `acknowledged`, and the `origin_reason`. A package
+  is asked about what its own protocols reach, acknowledges once, anywhere on
+  its part of the path or through a protocol of its own, and the origin's marker
+  satisfies only the origin; a package none of whose protocols reaches the cause
+  is not asked. New code `unverified::unseen`, for a part of a chain a build
+  can't see (fail closed); no case yet, since a full build sees every part.
+  New `chain` cases `three-packages-one-asked`, `two-causes-one-unacknowledged`,
+  `upstream-markers-dont-satisfy-the-consumer`,
+  `upstream-marker-doesnt-satisfy-b`, `b-acknowledges-its-own-path`,
+  `acknowledges-through-its-own-protocol` and
+  `marked-struct-that-contains-itself` (core#321). No existing case changes
+  and no vector or byte changes.
 - **0.15:** set names in the `connection` compiler cases (named connection
   sets, core#300): generated code always names a set `<set>` + "connection" in
   the target's casing (`public_connection`, `PublicConnection`), never
