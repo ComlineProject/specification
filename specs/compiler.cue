@@ -88,6 +88,60 @@ import "github.com/comlineproject/specification/catalog"
 		scope!: catalog.#Scope & ("package" | "protocol")
 		reason?: string
 	})]
+	// The path to each cause of some of what it gives up, package by package
+	// (the chains of `compiler/readme.md`). For a guarantee with a chain
+	// listed, the chains listed are all of its chains, one for each distinct
+	// path, as a set; a guarantee with none listed isn't asserted.
+	chains?: [...#CompilerChain]
+})
+
+// One path from a protocol to a cause of a guarantee it gives up. What a
+// compiler displays about it, such as the function and argument the protocol
+// reaches the first hop from, isn't here.
+#CompilerChain: close({
+	guarantee!: #CompilerGuarantee
+	// The declarations it passes through, outward from the consumer, in the
+	// full namespace with `.` before a member: `c::api::Order.blob`. Empty
+	// when the cause is in the protocol's own function.
+	hops!: [...#CompilerHop]
+	cause!: #CompilerCause
+	// What each package on the chain says about it, the package built
+	// included. An order says nothing.
+	packages!: [#CompilerLink, ...#CompilerLink]
+	// The reason of the origin's marker nearest the cause, where the case
+	// asserts it.
+	origin_reason?: string
+})
+
+// `<package>::<namespace>::<Type>`, and `.<member>` where the path leaves the
+// type through a field. A package is named the way its dependant names it.
+#CompilerHop: =~"^[a-z][a-z0-9_]*(::[a-z][a-z0-9_]*)+::[A-Z][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)?$"
+
+// Where a chain ends: the kind of cause, and for a value without a maximum
+// or a struct with no depth limit the type, as the schema writes it (`string`,
+// `u8[]`; the struct's name for a depth).
+#CompilerCause: or([
+	close({kind!: "unbounded", type!: string}),
+	close({kind!: "unbounded_depth", type!: string}),
+	close({kind!: "encoding"}),
+	close({kind!: "package_setting"}),
+	close({kind!: "protocol_setting"}),
+	// A part of the chain the build couldn't see, which counts as given up.
+	close({kind!: "unseen"}),
+])
+
+#CompilerLink: close({
+	package!: #CompilerPackageName
+	// Whether the package is asked about the chain: a protocol of its own
+	// reaches the cause. The package built always is, and every consumer of a
+	// protocol that reaches the cause; a package whose types lie on the path
+	// and none of whose protocols reaches the cause is not asked.
+	asked!: bool
+	// Whether a marker of the package acknowledges the chain: on its part of
+	// the path, or on a protocol of its own that reaches the cause. A package
+	// that is asked and doesn't makes the build fail, so in a build that
+	// succeeds `asked` implies `acknowledged`.
+	acknowledged!: bool
 })
 
 // A diagnostic is matched on its code and severity, not its message. The
@@ -101,6 +155,10 @@ import "github.com/comlineproject/specification/catalog"
 	close({code!: "unverified::duplicate-guarantee", severity!: "error"}),
 	close({code!: "unverified::missing-guarantee", severity!: "error"}),
 	close({code!: "unverified::wrong-scope", severity!: "error"}),
+	// A part of a chain the build can't see counts as given up, and a build
+	// refuses it (fail closed). A full build sees every part, so no case
+	// shows it: that needs a partial view.
+	close({code!: "unverified::unseen", severity!: "error"}),
 	close({code!: "bounds::unbounded", severity!: "error"}),
 	close({code!: "bounds::unbounded-depth", severity!: "error"}),
 	close({code!: "settings::forbidden", severity!: "error"}),
