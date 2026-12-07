@@ -1,8 +1,9 @@
 # Comline specification
 
 What every Comline implementation is held to: the wire contract as byte-exact
-conformance vectors, the facts each official encoding states and how they're
-proven, the formats of these files, and the catalog of names they share. A runtime, a third-party encoding or a
+conformance vectors, the facts each official format, envelope and handshake
+states and how they're proven, the formats of these files, and the catalog of
+names they share. A runtime, a third-party format, envelope or handshake, or a
 tool implements against this repository, and pins it like any other
 dependency. Comline's own runtimes do the same.
 
@@ -14,7 +15,7 @@ pull request that makes it and in [the changes](#changes) below.
 
 [`catalog/`](catalog/readme.md) defines once every name that more than one
 program has to agree on: the guarantees, the facts and the values each may
-take, the official encodings with their aliases, and the wire features, with
+take, the official formats, envelopes and handshakes with their aliases, and the wire features, with
 the sets they form. The profiles' facts and `features.json` come from it, and
 [`catalog/gen/catalog.json`](catalog/gen/catalog.json) holds it as JSON for
 readers without CUE, and the `comline-catalog` crate ([`rust/`](rust)) as
@@ -26,8 +27,8 @@ will read it.
 
 - [`features.json`](features.json), generated from the catalog: the wire
   features, with stable ids:
-  `name-hash`, `handshake`, `envelope`, `framing-datagram`, `framing-datagram2`,
-  `framing-datagram3`, `handshake-comline2`, `framing-jsonrpc`, `stream`, `format-json`, `format-msgpack`,
+  `name-hash`, `handshake-1`, `outcome`, `envelope-call1`, `envelope-call2`,
+  `envelope-call3`, `handshake-2`, `envelope-jsonrpc`, `stream`, `format-json`, `format-msgpack`,
   `format-packed`, `sizes-packed`, `sizes-msgpack` and `sizes-json`.
 - `vectors/<feature>.json`: that feature's cases.
 - [`benches/`](benches/README.md): the benchmarks every runtime runs, in the
@@ -42,8 +43,8 @@ A case is one operation and the bytes it must produce:
 
 ```json
 {
-  "id": "envelope/err",
-  "op": "envelope",
+  "id": "outcome/err",
+  "op": "outcome",
   "input": { "kind": "err", "id": 258, "body": "6669656c6473" },
   "bytes": "0102016669656c6473"
 }
@@ -54,23 +55,23 @@ The ops, and what their `input` holds:
 | `op` | `input` | checked |
 |---|---|---|
 | `name_hash` | `name` | the hash, 8 bytes little-endian |
-| `handshake` | `ir_hash`, `wire_format`, `framing` (names, unhashed), `capabilities` | encode and decode |
-| `handshake_check` | one end's `ir_hash`, `wire_format`, `framing`, `capabilities` | decode: `bytes`, the peer's `comline@1` frame, is accepted (giving the input back) when the fingerprint, format and framing agree, and refused when one differs |
-| `envelope` | `kind`: `ok` with `payload`, `err` with `id` and `body`, or `fault` | encode and decode |
-| `request` | `framing`, `call_id`, `method`, `request_id`, `format`, `params`, and `one_way` when `true` | encode and decode |
-| `response` | `framing`, `request_id`, and an envelope's fields | encode and decode |
-| `peer_refusal` | `framing` | decode: `bytes` are the peer saying it couldn't read a request, without saying which |
+| `handshake` | `ir_hash`, `wire_format`, `envelope` (names, unhashed), `capabilities` | encode and decode |
+| `handshake_check` | one end's `ir_hash`, `wire_format`, `envelope`, `capabilities` | decode: `bytes`, the peer's `comline.handshake@1` frame, is accepted (giving the input back) when the fingerprint, format and envelope agree, and refused when one differs |
+| `outcome` | `kind`: `ok` with `payload`, `err` with `id` and `body`, or `fault` | encode and decode |
+| `request` | `envelope`, `call_id`, `method`, `request_id`, `format`, `params`, and `one_way` when `true` | encode and decode |
+| `response` | `envelope`, `request_id`, and an outcome's fields | encode and decode |
+| `peer_refusal` | `envelope` | decode: `bytes` are the peer saying it couldn't read a request, without saying which |
 | `encode` | `format`, `value`, and `type` when its bounds matter | encode; a rejection's encode must fail |
 | `decode` | `format`, `type`, `value` | decode: `bytes` read as `type` give `value` |
 | `stream_prefix` | `len`, `max` | encode and decode: the 4-byte length prefix of a `len`-byte frame under the limit `max` |
-| `comline2_message` | a `comline@2` message: `type` (`hello`, `answer` or `verdict`) and `message` | encode and decode |
-| `comline2_negotiate` | `step`, and as the step needs `side`, `params`, `local` (this end's hello), `pending`; then `reply` and `result` | decode: `bytes`, the peer's message, run through `step` give exactly `reply` (the message this end sends, or `null`) and `result` (`accepted`, or `refused` with its reason and side) |
+| `handshake2_message` | a `comline.handshake@2` message: `type` (`hello`, `answer` or `verdict`) and `message` | encode and decode |
+| `handshake2_negotiate` | `step`, and as the step needs `side`, `params`, `local` (this end's hello), `pending`; then `reply` and `result` | decode: `bytes`, the peer's message, run through `step` give exactly `reply` (the message this end sends, or `null`) and `result` (`accepted`, or `refused` with its reason and side) |
 | `size` | `format`, `type`, `min`, `max` (`null` for no bound), `witnesses`, and `upper_bound` when `max` is only a bound | encode: every witness's `value`, as `type`, gives its `bytes`, and a witness's length is as the case says (see [Sizes](#sizes)) |
 | `stream_split` | `max`, `frames`, `rest`, `needed` | encode and decode: a byte stream of `frames`, each behind its prefix, then `rest` |
 
 - **Encode and decode:** encoding the input gives exactly `bytes`, and decoding
   `bytes` gives the input back.
-  - A datagram request carries the call id but not the method name; JSON-RPC
+  - A `comline.call` request carries the call id but not the method name; JSON-RPC
     carries the name but not the id. Decoding takes the other from the input.
   - Decoded request params must be exactly `params` encoded in `format`.
   - `one_way` is a one-way call on a connection: JSON-RPC sends it as a
@@ -88,7 +89,7 @@ The ops, and what their `input` holds:
     are the reference's own output, but a `found-*` case can spell one
     another way, which every runtime must read.
 - **`"expect": "reject"`:** decoding `bytes` must fail. The input then names
-  only the framing, where there is one.
+  only the envelope, where there is one.
   - An `encode` rejection is a value over its `type`'s bounds: encoding it
     must fail, before anything is written. Its `bytes` are empty and aren't
     decoded.
@@ -119,7 +120,7 @@ A `decode` case's bytes were written by a *different* type from the one it
 reads into: a struct with a field more or one fewer, fields in another order,
 an enum whose variants are ordered differently or that has one more, a wider
 integer. They show what a reader generated from today's schema does with what
-another version wrote, which is what [profiles](#encoding-profiles) are about.
+another version wrote, which is what [profiles](#wire-profiles) are about.
 `type` describes the reader so any runtime can build one, in every shape a
 generated type can have:
 - the scalars `"bool"`, `"u8"` to `"u128"`, `"i8"` to `"i128"`, `"f32"`,
@@ -182,7 +183,7 @@ The case format above (`vectors/*.json`, `profiles/*.json`, the ops, values
 and types) and the ops protocol
 ([`comline-reference`'s README](https://github.com/ComlineProject/runtime/blob/main/runtime/reference/README.md#the-protocol)) are a
 public spec, at the version in [`VERSION`](VERSION). Third-party
-encodings ship vectors in this format, and `comline conformance --impl`
+formats and envelopes ship vectors in this format, and `comline conformance --impl`
 drives their implementations over this protocol. While Comline is in its
 early days (0.x), a minor version may change anything, and the change is
 named in the pull request that makes it. The ops protocol keeps its own
@@ -193,20 +194,20 @@ What an implementation answers, and how its answers are judged:
 
 - It reads request lines on stdin and writes one reply line each on stdout,
   as `comline-reference` does, until stdin ends.
-- `version` says what it implements: `protocol`, `ops`, and the encoding
-  names it ships under `formats` and `framings` (namespaced names too,
+- `version` says what it implements: `protocol`, `ops`, and the wire
+  names it ships under `formats` and `envelopes` (namespaced names too,
   `com.acme.lines@1`).
 - Each case poses the questions the Rust runner's `runner::questions` lists: a rejection asks
   to decode its bytes (a `stream_prefix` rejection also asks to encode its
   input, which must fail); any other case asks to encode its input (unless
-  it's a `decode`, a `handshake_check` or a `comline2_negotiate`) and to decode its bytes (unless it's a `name_hash` or an
+  it's a `decode`, a `handshake_check` or a `handshake2_negotiate`) and to decode its bytes (unless it's a `name_hash` or an
   `encode`). The questions never depend on earlier answers.
 - `runner::judge` passes a case when every encode gives its bytes (as JSON,
   for `"compare": "json"`), every decode accepts and gives its input back
   exactly, and a rejection is refused. A `not_implemented` answer makes the
   case not implemented; an `error` fails it.
 - A profile fact is proven when every case it names passes and shows its
-  value (`fact_shown`). A framing's `calls` is shown by exact `request` cases
+  value (`fact_shown`). An envelope's `calls` is shown by exact `request` cases
   whose bytes hold the method's name for `by_name` and don't otherwise; whether
   a number is an index or a wire number (`by_index`, `by_id`) isn't in the bytes,
   so the profile's word stands for that. Its `directions` is shown by real frames
@@ -227,7 +228,7 @@ What an implementation answers, and how its answers are judged:
   are shown by `handshake_check` cases: one the peer agrees in, accepted,
   and, per thing the fact covers, one differing in only that, refused.
   `schema_comparison` is shown by cases in which the two ends' schemas differ:
-  for `per_protocol`, a negotiation (`comline2_negotiate`) refusing the
+  for `per_protocol`, a negotiation (`handshake2_negotiate`) refusing the
   protocol that differs while another is accepted; for `whole_schema`, a
   `handshake_check` refused for the one fingerprint.
 
@@ -502,23 +503,23 @@ time). A float's longest JSON text is witnessed (24 bytes for an `f64`, 16 for a
 (at most 24 bytes in either writer, and 16 for an `f32`, where an exhaustive
 check of the decade that could be longer finds none), not from a vector.
 
-## Encoding profiles
+## Wire profiles
 
-[`profiles/`](profiles) holds one profile per official encoding name
-(`json@1.json`, `msgpack@1.json`, `packed@1.json`, `datagram@1.json`,
-`datagram@2.json`, `datagram@3.json`, `jsonrpc@1.json`, `comline@1.json`,
-`comline@2.json`): facts
+[`profiles/`](profiles) holds one profile per official wire name
+(`json@1.json`, `msgpack@1.json`, `comline.packed@1.json`, `comline.call@1.json`,
+`comline.call@2.json`, `comline.call@3.json`, `jsonrpc@1.json`, `comline.handshake@1.json`,
+`comline.handshake@2.json`): facts
 about how it encodes, which the version comparison turns into bumps. A format
 states `struct_fields`, `unknown_field`, `missing_optional`, `enum_variants`,
-`unknown_variant`, `integer_width` and `output`, and may state `sizes`; a framing states `calls`,
+`unknown_variant`, `integer_width` and `output`, and may state `sizes`; an envelope states `calls`,
 `directions`, `errors` and `payload`; a handshake states `schema_agreement`
-and `encoding_agreement` (booleans) and, optionally, `schema_comparison`. The catalog gives each fact's values and
+and `wire_agreement` (booleans) and, optionally, `schema_comparison`. The catalog gives each fact's values and
 what they mean ([`catalog/facts.cue`](catalog/facts.cue)).
 
-`payload` says what a framing needs of a payload, and `output` what a format
-writes. A framing takes a format when its `payload` is `opaque` (it carries the
+`payload` says what an envelope needs of a payload, and `output` what a format
+writes. An envelope takes a format when its `payload` is `opaque` (it carries the
 bytes as they are) or the two name the same grammar (`jsonrpc@1`'s is `json`).
-Tools decide by these two facts alone, so a third-party encoding is held to the
+Tools decide by these two facts alone, so a third-party format or envelope is held to the
 same rule as an official one. `json` also bounds a request's params to what
 JSON-RPC 2.0 allows: an array or an object, with `params` left out for none. Neither is
 enforced on the wire: a runtime refuses what it can't read, and refusing a pair
@@ -526,17 +527,17 @@ that can't work is up to tools that know both, such as a schema compiler.
 
 A handshake states what it establishes between the two ends, as booleans:
 `schema_agreement` (both were built from the same schema) and
-`encoding_agreement` (both speak the same format and framing). One it
+`wire_agreement` (both speak the same format and envelope). One it
 doesn't state as `true` isn't established, and core makes a protocol using
-the handshake give it up (`@unverified`). `comline@1` states both, proven by
-the `handshake/check-*` cases: it accepts an agreeing peer and refuses one
-whose fingerprint, format or framing differs. `comline@2` states both too,
-proven by `handshake-comline2/offer-*` negotiations: a peer accepted, and
-peers refused for a moved line, another package, other encodings or
+the handshake give it up (`@unverified`). `comline.handshake@1` states both, proven by
+the `handshake-1/check-*` cases: it accepts an agreeing peer and refuses one
+whose fingerprint, format or envelope differs. `comline.handshake@2` states both too,
+proven by `handshake-2/offer-*` negotiations: a peer accepted, and
+peers refused for a moved line, another package, another wire or
 another exchange.
 
 ```json
-"schema_agreement": { "value": true, "proven_by": ["handshake/check-agree", "handshake/check-reject-ir-hash"] }
+"schema_agreement": { "value": true, "proven_by": ["handshake-1/check-agree", "handshake-1/check-reject-ir-hash"] }
 ```
 
 ```json

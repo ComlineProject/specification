@@ -112,7 +112,7 @@
                 },
                 {
                     "const": {
-                        "kind": "encoding"
+                        "kind": "wire"
                     }
                 },
                 {
@@ -254,11 +254,11 @@
                     "severity": "error"
                 },
                 {
-                    "code": "connection::unsupported-encoding",
+                    "code": "connection::unsupported-wire",
                     "severity": "error"
                 },
                 {
-                    "code": "connection::encoding-mismatch",
+                    "code": "connection::wire-mismatch",
                     "severity": "error"
                 },
                 {
@@ -327,8 +327,8 @@
             "description": "A guarantee's id in the catalog.",
             "enum": [
                 "schema_agreement",
-                "encoding_agreement",
-                "encoding_conformance",
+                "wire_agreement",
+                "wire_conformance",
                 "version_honesty",
                 "bounded_size"
             ]
@@ -502,11 +502,11 @@
                     "severity": "warning"
                 },
                 {
-                    "code": "unverified::encoding-agreement",
+                    "code": "unverified::wire-agreement",
                     "severity": "warning"
                 },
                 {
-                    "code": "unverified::encoding-conformance",
+                    "code": "unverified::wire-conformance",
                     "severity": "warning"
                 },
                 {

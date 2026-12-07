@@ -123,7 +123,7 @@ import "github.com/comlineproject/specification/catalog"
 #CompilerCause: or([
 	close({kind!: "unbounded", type!: string}),
 	close({kind!: "unbounded_depth", type!: string}),
-	close({kind!: "encoding"}),
+	close({kind!: "wire"}),
 	close({kind!: "package_setting"}),
 	close({kind!: "protocol_setting"}),
 	// A part of the chain the build couldn't see, which counts as given up.
@@ -172,8 +172,8 @@ import "github.com/comlineproject/specification/catalog"
 	close({code!: "connection::not-on-a-connection", severity!: "error"}),
 	close({code!: "connection::bad-set-name", severity!: "error"}),
 	close({code!: "connection::name-taken", severity!: "error"}),
-	close({code!: "connection::unsupported-encoding", severity!: "error"}),
-	close({code!: "connection::encoding-mismatch", severity!: "error"}),
+	close({code!: "connection::unsupported-wire", severity!: "error"}),
+	close({code!: "connection::wire-mismatch", severity!: "error"}),
 	close({code!: "connection::unknown-set", severity!: "error"}),
 	close({code!: "connection::duplicate-set", severity!: "error"}),
 	close({code!: "connection::empty-list", severity!: "error"}),
@@ -184,8 +184,8 @@ import "github.com/comlineproject/specification/catalog"
 	close({code!: "unverified::not-given-up", severity!: "warning"}),
 	close({code!: "unverified::nothing-given-up", severity!: "warning"}),
 	close({code!: "unverified::schema-agreement", severity!: "warning"}),
-	close({code!: "unverified::encoding-agreement", severity!: "warning"}),
-	close({code!: "unverified::encoding-conformance", severity!: "warning"}),
+	close({code!: "unverified::wire-agreement", severity!: "warning"}),
+	close({code!: "unverified::wire-conformance", severity!: "warning"}),
 	close({code!: "unverified::bounded-size", severity!: "warning"}),
 	close({code!: "unverified::version-honesty", severity!: "warning"}),
 ])

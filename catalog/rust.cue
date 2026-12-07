@@ -25,14 +25,14 @@ _rust: {
 		#in: [...string]
 		out: "&[" + strings.Join([for s in #in {(str & {#in: s}).out}], ", ") + "]"
 	}
-	// A constant's name: `packed@1` -> `PACKED_1`.
+	// A constant's name: `comline.packed@1` -> `COMLINE_PACKED_1`.
 	const: {
 		#in: string
 		out: strings.ToUpper(regexp.ReplaceAll("[^a-zA-Z0-9]+", #in, "_"))
 	}
 	kind: {
-		#in: "format" | "framing" | "handshake"
-		out: {format: "Kind::Format", framing: "Kind::Framing", handshake: "Kind::Handshake"}[#in]
+		#in: "format" | "envelope" | "handshake"
+		out: {format: "Kind::Format", envelope: "Kind::Envelope", handshake: "Kind::Handshake"}[#in]
 	}
 	scope: {
 		#in: #Scope
@@ -153,7 +153,7 @@ rust_catalog: """
 				id: \((_rust.str & {#in: id}).out),
 				title: \((_rust.str & {#in: g.title}).out),
 				description: \((_rust.str & {#in: g.description}).out),
-				comes_from: \({handshake: "Origin::Handshake", encoding: "Origin::Encoding", policy: "Origin::Policy", type: "Origin::Type"}[g.comes_from]),
+				comes_from: \({handshake: "Origin::Handshake", wire: "Origin::Wire", policy: "Origin::Policy", type: "Origin::Type"}[g.comes_from]),
 				scopes: \((_rust.scopes & {#in: g.scopes}).out),
 		\((_rust.lifecycle & {#in: g}).out)
 			},
@@ -233,16 +233,19 @@ rust_catalog: """
 	\((_set & {#name: "GUARANTEES", #in: sets.guarantees}).out)
 	\((_set & {#name: "SCOPES", #in: sets.scopes}).out)
 	\((_set & {#name: "FORMATS", #in: sets.formats}).out)
-	\((_set & {#name: "FRAMINGS", #in: sets.framings}).out)
+	\((_set & {#name: "ENVELOPES", #in: sets.envelopes}).out)
 	\((_set & {#name: "HANDSHAKES", #in: sets.handshakes}).out)
 	\((_set & {#name: "OFFICIAL", #in: sets.official}).out)
 	\((_set & {#name: "PROFILED", #in: sets.profiled}).out)
 	\((_set & {#name: "FORMAT_FACTS", #in: sets.format_facts}).out)
-	\((_set & {#name: "FRAMING_FACTS", #in: sets.framing_facts}).out)
+	\((_set & {#name: "ENVELOPE_FACTS", #in: sets.envelope_facts}).out)
 	\((_set & {#name: "HANDSHAKE_FACTS", #in: sets.handshake_facts}).out)
 	\((_set & {#name: "FEATURES", #in: sets.features}).out)
 	    /// Every alias, with the wire name it resolves to.
 	    pub const ALIASES: &[(&str, &str)] = &[\(strings.Join([for a, id in sets.aliases {"(\((_rust.str & {#in: a}).out), \((_rust.str & {#in: id}).out))"}], ", "))];
+	    /// Every frozen spelling, with the wire name it stands for. Not aliases:
+	    /// only core's stored IR holds them.
+	    pub const FROZEN: &[(&str, &str)] = &[\(strings.Join([for f, id in sets.frozen {"(\((_rust.str & {#in: f}).out), \((_rust.str & {#in: id}).out))"}], ", "))];
 	}
 
 	"""
