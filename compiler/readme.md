@@ -133,9 +133,9 @@ its protocols. A chain has:
   `unbounded`: a string or list without a maximum, with its `type` as the
   schema writes it (`string`, `u8[]`; `char[]` is a `string`).
   `unbounded_depth`: a struct that can contain itself and has no
-  `@max_depth`, with the struct's name as the `type`. `encoding`: a format or
-  framing that ships no vectors. `package_setting`: a setting of `config.idp`
-  the protocol takes (`handshake = "none"`). `protocol_setting`: a setting the
+  `@max_depth`, with the struct's name as the `type`. `wire`: a format or
+  envelope that ships no vectors. `package_setting`: a setting of `config.idp`
+  the protocol takes (`wire = { handshake = "none" }`). `protocol_setting`: a setting the
   protocol writes itself (`@handshake = "none"`). `unseen`: a part of the chain
   the build couldn't see, which counts as given up (see
   [fail closed](#fail-closed)).
@@ -173,7 +173,7 @@ The rules:
 #### Fail closed
 
 A part of a chain a build can't see, a dependency's declaration it didn't
-compile or an encoding its view holds no declaration of, is the cause `unseen`,
+compile or a format, envelope or handshake its view holds no declaration of, is the cause `unseen`,
 and counts as given up: a build refuses it with `unverified::unseen`. A full
 build sees every part, so it never occurs there, and no case shows it: that
 needs a partial view of the packages, which a case can't state. The code is in
@@ -208,7 +208,7 @@ cases with `dependencies`, which are in `acceptance` and `chain`.
 | `acceptance` | a dependency's unverified protocols accepted under it in `config.idp`: not at all, exactly, for less, for more; the reasons the consumer is shown; the dependency judged by its own package |
 | `imports` | where a `use` path starts: a package's own schemas only through `package::`, `parent::` or `self::` (a bare path to one is `import::bare-own-schema-path`, in each form of a `use`), a dependency's and `std`'s paths as they were, a path matching nothing (`import::unresolved`), a schema named like a dependency, and the names a dependency can't have |
 | `references` | how a type is named once imported, the Rust model: a whole-namespace `use` brings in only its name (`types::User`, and a bare `User` is `reference::not-in-scope`); a `use` of an item, `{...}` or `*` brings in the names it lists (and `types::User` after it is `reference::qualifier-not-in-scope`); a full path (`package::`, `parent::`, `self::`, `std::`, a dependency's) in a type position with no `use`; a path going down from a name in scope, a dependency's name included; a name defined twice (`reference::defined-twice`) and an alias resolving it; each spelling reaching the same type, and a package written before the rule unchanged |
-| `connection` | named connection sets (`@connection`): one name and a list, a protocol in two sets, and a package that never writes it; all or nothing (a protocol on a connection left out, in another schema too; a lockstep protocol needn't be annotated, and can't be; a list naming a set twice, or none; a value that isn't a name, a quoted name); a set's name (lowercase snake_case; a keyword of any target or an item of the connection module is fine, since generated code names a set `<set>_connection`, never escaped; a generated name already taken by a schema or a protocol is refused); what a set needs of its encodings, `comline@2` or later with `datagram@3`, per set (`comline@1`, `datagram@2` and handshake `none` refused); a member's `@handshake` agreeing with its set's (name and wire parameters; policy parameters may differ), and a protocol in two sets pinning one; the `connections` table in `config.idp` (a set nothing uses, defaults from the package, a format per set); `annotations.connection.allowed = false` |
+| `connection` | named connection sets (`@connection`): one name and a list, a protocol in two sets, and a package that never writes it; all or nothing (a protocol on a connection left out, in another schema too; a lockstep protocol needn't be annotated, and can't be; a list naming a set twice, or none; a value that isn't a name, a quoted name); a set's name (lowercase snake_case; a keyword of any target or an item of the connection module is fine, since generated code names a set `<set>_connection`, never escaped; a generated name already taken by a schema or a protocol is refused); what a set needs of its wire, `comline.handshake@2` or later with `comline.call@3`, per set (`comline.handshake@1`, `comline.call@2` and handshake `none` refused); a member's `@handshake` agreeing with its set's (name and wire parameters; policy parameters may differ), and a protocol in two sets pinning one; the `connections` table in `config.idp` (a set nothing uses, defaults from the package, a format per set); `annotations.connection.allowed = false` |
 | `chain` | three packages, `c` depending on `b` depending on `a`: a type holding `a`'s unbounded value, used in `c`; the acceptance resolving `b` asks for `a`'s protocols too; and [chains](#chains): the path from `c`'s protocol to `a`'s value with what each package says (only `c` asked, or `b` too through a protocol of its own), two causes of which one is unacknowledged, a marker upstream that satisfies neither `c` nor `b`, and a marked struct that contains itself |
 
 A case's `description` says what it shows, and for a refused reference the
@@ -250,11 +250,11 @@ The `connection` codes are decided (core#300): one code a kind of error, and the
 | Code | When | Fix |
 | --- | --- | --- |
 | `connection::unassigned` | a protocol that runs on a connection has no `@connection`, in a package where another has | add `@connection`, or remove it from the others |
-| `connection::not-on-a-connection` | `@connection` on a protocol that runs on no connection (the lockstep `datagram`) | remove `@connection` |
+| `connection::not-on-a-connection` | `@connection` on a protocol that runs on no connection (the lockstep `comline.call@1`) | remove `@connection` |
 | `connection::bad-set-name` | a set's name that isn't lowercase `snake_case` (an uppercase letter, a trailing or doubled underscore). A keyword of a target or a name the connection module has (`serve`, `services`, ...) is fine: generated code names a set `<set>` + "connection" in the target's casing (`public_connection`, `PublicConnection`), never escaped, so there are no keyword lists | rename the set |
 | `connection::name-taken` | a set whose generated name is already a name in the package: a schema named `<set>_connection` (set `shop` and `shop_connection.ids`), or a protocol named `<Set>Connection` (set `public` and `protocol PublicConnection`) | rename the set or the other |
-| `connection::unsupported-encoding` | a set whose handshake or framing, its own or the package's, can't have sets; the message says which part. It is read from the encodings' facts, not their names: the handshake's `schema_comparison` must be `per_protocol`, and the framing's `protocol` `named`, `directions` `both` and `calls` `by_id`, so protocol numbers don't depend on position. Today that is `comline@2` or later with `datagram@3`; `comline@1` (`whole_schema`: a change in one set would refuse every set) and `datagram@2` (`calls = by_index`) are refused with any partner, and so is handshake `none` (no profile, no Hello: nothing enforces the set) | give the set `comline@2` and `datagram@3` in `connections` |
-| `connection::encoding-mismatch` | a member's `@framing` or `@handshake` that isn't its set's: the handshake's name and wire parameters (today `exchange`) must match, and its policy parameters (`scope`, `newer_consumer`, `same_version_differs`) may differ; includes a protocol in two sets whose encodings differ that pins one | remove the member's own, or change the set's |
+| `connection::unsupported-wire` | a set whose handshake or envelope, its own or the package's, can't have sets; the message says which part. It is read from the facts of its handshake and envelope, not their names: the handshake's `schema_comparison` must be `per_protocol`, and the envelope's `protocol` `named`, `directions` `both` and `calls` `by_id`, so protocol numbers don't depend on position. Today that is `comline.handshake@2` or later with `comline.call@3`; `comline.handshake@1` (`whole_schema`: a change in one set would refuse every set) and `comline.call@2` (`calls = by_index`) are refused with any partner, and so is handshake `none` (no profile, no Hello: nothing enforces the set) | give the set `comline.handshake@2` and `comline.call@3` in `connections` |
+| `connection::wire-mismatch` | a member's `@envelope` or `@handshake` that isn't its set's: the handshake's name and wire parameters (today `exchange`) must match, and its policy parameters (`scope`, `newer_consumer`, `same_version_differs`) may differ; includes a protocol in two sets whose wire differs that pins one | remove the member's own, or change the set's |
 | `connection::unknown-set` | the `connections` table in `config.idp` names a set no protocol uses | remove the entry, or annotate a protocol |
 | `connection::duplicate-set` | a list that names a set twice | name it once |
 | `connection::empty-list` | `@connection = []`: it names no set (and isn't read as a protocol left out) | name at least one set |
@@ -262,17 +262,17 @@ The `connection` codes are decided (core#300): one code a kind of error, and the
 A forbidden `@connection` (`annotations.connection.allowed = false`) is
 `settings::forbidden`, as for any annotation: sets need no new key. A
 `@connection` value that is neither a name nor a list of names is the existing
-`validation::annotation-value-mismatch`. A set's encodings default to the
-package's `wire` and `handshake`, and the cases state the package's `handshake`
-wherever it matters, since its default depends on the protocols' framings. A
+`validation::annotation-value-mismatch`. A set's wire defaults to the
+package's `wire`, and the cases state the package's `wire.handshake`
+wherever it matters, since its default depends on the protocols' envelopes. A
 package's wire that no set uses is no error once every protocol is in a set.
 
-A set allows one framing, `datagram@3`, so two sets can't differ in framing, nor
-can a member's `@framing` differ from its set's without being refused as
+A set allows one envelope, `comline.call@3`, so two sets can't differ in envelope, nor
+can a member's `@envelope` differ from its set's without being refused as
 unsupported on its own; the cases show a member's disagreement with its set,
 and a protocol in two sets pinning one, through the handshake's `exchange`,
-which both ends must agree on. A framing that addresses calls by name
-(JSON-RPC) runs on `comline@1`, so it can't have sets and needs no case.
+which both ends must agree on. An envelope that addresses calls by name
+(JSON-RPC) runs on `comline.handshake@1`, so it can't have sets and needs no case.
 
 The `connection` group is ahead of core, like `references`: core#301
 implements it, and core's runner fails these cases until then. Its set-name
