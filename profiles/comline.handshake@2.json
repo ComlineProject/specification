@@ -7,7 +7,7 @@
       "value": true,
       "proven_by": [
         "handshake-2/offer-accept",
-        "handshake-2/offer-encoding-mismatch",
+        "handshake-2/offer-wire-mismatch",
         "handshake-2/offer-exchange-mismatch"
       ]
     },

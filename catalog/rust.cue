@@ -58,7 +58,7 @@ _rust: {
 		let w = #in
 		out: "Width { min: \(w.min), max: \(w.max), upper_bound: \([if w.upper_bound != _|_ {"true"}, "false"][0]), proven_by: \((list & {#in: w.proven_by}).out) }"
 	}
-	// An encoding's size rules, as a `Sizes` constant.
+	// A format's size rules, as a `Sizes` constant.
 	sizes: {
 		#name: string
 		#in: {...}
@@ -110,7 +110,7 @@ _rust: {
 
 // No text may end a raw string early.
 _raw_safe: [
-	for k, entries in {"guarantees": guarantees, "facts": facts, "encodings": encodings, "features": features}
+	for k, entries in {"guarantees": guarantees, "facts": facts, "wire": wire, "features": features}
 	for id, e in entries
 	for f, v in e
 	if (v & string) != _|_
@@ -119,7 +119,7 @@ _raw_safe: [
 
 // Constant names stay distinct within each kind.
 _unique_consts: {
-	for k, entries in {"guarantees": guarantees, "facts": facts, "encodings": encodings, "features": features} {
+	for k, entries in {"guarantees": guarantees, "facts": facts, "wire": wire, "features": features} {
 		(k): list.UniqueItems() & [for id, _ in entries {(_rust.const & {#in: id}).out}]
 	}
 }
@@ -140,8 +140,8 @@ rust_catalog: """
 	// Generated from the catalog's CUE by `specs/check.sh`: don't edit by hand.
 
 	use crate::{
-	    Body, Encoding, EnumSize, EnumTag, Fact, Feature, Guarantee, Header, Kind, Origin, OptionSize, Scalars, Scope,
-	    SeqSize, Sizes, Status, StringSize, StructSize, Value, Width,
+	    Body, EnumSize, EnumTag, Fact, Feature, Guarantee, Header, Kind, Origin, OptionSize, Scalars, Scope,
+	    SeqSize, Sizes, Status, StringSize, StructSize, Value, Width, WireEntry,
 	};
 
 	pub const SPEC_VERSION: &str = \((_rust.str & {#in: _spec_version}).out);
@@ -176,11 +176,11 @@ rust_catalog: """
 		"""}], "\n"))
 	];
 
-	\(strings.Join([for id, e in encodings if e.sizes != _|_ {(_rust.sizes & {#name: "SIZES_" + (_rust.const & {#in: id}).out, #in: e.sizes}).out + "\n"}], "\n"))
-	/// Every official encoding, by its wire name.
-	pub const ENCODINGS: &[Encoding] = &[
-	\(strings.Join([for id, e in encodings {"""
-			Encoding {
+	\(strings.Join([for id, e in wire if e.sizes != _|_ {(_rust.sizes & {#name: "SIZES_" + (_rust.const & {#in: id}).out, #in: e.sizes}).out + "\n"}], "\n"))
+	/// Every official format, envelope and handshake, by its wire name.
+	pub const WIRE: &[WireEntry] = &[
+	\(strings.Join([for id, e in wire {"""
+			WireEntry {
 				id: \((_rust.str & {#in: id}).out),
 				kind: \((_rust.kind & {#in: e.kind}).out),
 				title: \((_rust.str & {#in: e.title}).out),
@@ -218,9 +218,9 @@ rust_catalog: """
 	\((_ids & {#in: facts}).out)
 	}
 
-	/// Encoding wire names.
-	pub mod encoding {
-	\((_ids & {#in: encodings}).out)
+	/// Wire names: formats, envelopes and handshakes.
+	pub mod wire {
+	\((_ids & {#in: wire}).out)
 	}
 
 	/// Feature ids.

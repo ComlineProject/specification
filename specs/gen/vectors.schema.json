@@ -953,29 +953,6 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
-                "encodings": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "additionalProperties": false,
-                        "properties": {
-                            "kind": {
-                                "enum": [
-                                    "format",
-                                    "envelope",
-                                    "handshake"
-                                ]
-                            },
-                            "param_hash": {
-                                "$ref": "#/$defs/Hash128"
-                            }
-                        },
-                        "required": [
-                            "kind",
-                            "param_hash"
-                        ]
-                    }
-                },
                 "exchange": {
                     "enum": [
                         "offer",
@@ -1035,14 +1012,37 @@
                 },
                 "version": {
                     "$ref": "#/$defs/Handshake2Version"
+                },
+                "wire": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                            "kind": {
+                                "enum": [
+                                    "format",
+                                    "envelope",
+                                    "handshake"
+                                ]
+                            },
+                            "param_hash": {
+                                "$ref": "#/$defs/Hash128"
+                            }
+                        },
+                        "required": [
+                            "kind",
+                            "param_hash"
+                        ]
+                    }
                 }
             },
             "required": [
-                "encodings",
                 "exchange",
                 "package_id",
                 "protocols",
-                "version"
+                "version",
+                "wire"
             ]
         },
         "Handshake2Message": {
@@ -1316,7 +1316,7 @@
                 "handshake_version",
                 "exchange_mismatch",
                 "package_mismatch",
-                "encoding_mismatch",
+                "wire_mismatch",
                 "line_mismatch",
                 "same_version_differs",
                 "newer_consumer",

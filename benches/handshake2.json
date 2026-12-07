@@ -8,7 +8,7 @@
       "minor": 3,
       "patch": 0
     },
-    "encodings": [
+    "wire": [
       {
         "kind": "format",
         "param_hash": "11111111111111111111111111111111"

@@ -1,8 +1,8 @@
 // Generated from the catalog's CUE by `specs/check.sh`: don't edit by hand.
 
 use crate::{
-    Body, Encoding, EnumSize, EnumTag, Fact, Feature, Guarantee, Header, Kind, Origin, OptionSize, Scalars, Scope,
-    SeqSize, Sizes, Status, StringSize, StructSize, Value, Width,
+    Body, EnumSize, EnumTag, Fact, Feature, Guarantee, Header, Kind, Origin, OptionSize, Scalars, Scope,
+    SeqSize, Sizes, Status, StringSize, StructSize, Value, Width, WireEntry,
 };
 
 pub const SPEC_VERSION: &str = r#"0.17"#;
@@ -338,9 +338,9 @@ const SIZES_MSGPACK_1: Sizes = Sizes {
     enum_: EnumSize { tag: EnumTag::Name(Header::MsgpackStr), proven_by: &[r#"sizes-msgpack/enum-color"#, r#"sizes-msgpack/enum-single"#, r#"sizes-msgpack/enum-129-variants"#, r#"sizes-msgpack/enum-long-names"#] },
 };
 
-/// Every official encoding, by its wire name.
-pub const ENCODINGS: &[Encoding] = &[
-    Encoding {
+/// Every official format, envelope and handshake, by its wire name.
+pub const WIRE: &[WireEntry] = &[
+    WireEntry {
         id: r#"comline.packed@1"#,
         kind: Kind::Format,
         title: r#"packed"#,
@@ -355,7 +355,7 @@ pub const ENCODINGS: &[Encoding] = &[
         replaced_by: None,
         since: None,
     },
-    Encoding {
+    WireEntry {
         id: r#"json@1"#,
         kind: Kind::Format,
         title: r#"JSON"#,
@@ -370,7 +370,7 @@ pub const ENCODINGS: &[Encoding] = &[
         replaced_by: None,
         since: None,
     },
-    Encoding {
+    WireEntry {
         id: r#"msgpack@1"#,
         kind: Kind::Format,
         title: r#"MessagePack"#,
@@ -385,7 +385,7 @@ pub const ENCODINGS: &[Encoding] = &[
         replaced_by: None,
         since: None,
     },
-    Encoding {
+    WireEntry {
         id: r#"jsonrpc@1"#,
         kind: Kind::Envelope,
         title: r#"JSON-RPC"#,
@@ -400,7 +400,7 @@ pub const ENCODINGS: &[Encoding] = &[
         replaced_by: None,
         since: None,
     },
-    Encoding {
+    WireEntry {
         id: r#"comline.call@1"#,
         kind: Kind::Envelope,
         title: r#"comline.call@1"#,
@@ -415,7 +415,7 @@ pub const ENCODINGS: &[Encoding] = &[
         replaced_by: None,
         since: None,
     },
-    Encoding {
+    WireEntry {
         id: r#"comline.call@2"#,
         kind: Kind::Envelope,
         title: r#"comline.call@2"#,
@@ -430,7 +430,7 @@ pub const ENCODINGS: &[Encoding] = &[
         replaced_by: None,
         since: None,
     },
-    Encoding {
+    WireEntry {
         id: r#"comline.call@3"#,
         kind: Kind::Envelope,
         title: r#"comline.call@3"#,
@@ -445,7 +445,7 @@ pub const ENCODINGS: &[Encoding] = &[
         replaced_by: None,
         since: Some(r#"0.4"#),
     },
-    Encoding {
+    WireEntry {
         id: r#"comline.handshake@1"#,
         kind: Kind::Handshake,
         title: r#"comline.handshake@1"#,
@@ -460,7 +460,7 @@ pub const ENCODINGS: &[Encoding] = &[
         replaced_by: None,
         since: None,
     },
-    Encoding {
+    WireEntry {
         id: r#"comline.handshake@2"#,
         kind: Kind::Handshake,
         title: r#"comline.handshake@2"#,
@@ -475,7 +475,7 @@ pub const ENCODINGS: &[Encoding] = &[
         replaced_by: None,
         since: Some(r#"0.4"#),
     },
-    Encoding {
+    WireEntry {
         id: r#"none"#,
         kind: Kind::Handshake,
         title: r#"no handshake"#,
@@ -644,8 +644,8 @@ pub mod fact {
     pub const SCHEMA_COMPARISON: &str = r#"schema_comparison"#;
 }
 
-/// Encoding wire names.
-pub mod encoding {
+/// Wire names: formats, envelopes and handshakes.
+pub mod wire {
     pub const COMLINE_PACKED_1: &str = r#"comline.packed@1"#;
     pub const JSON_1: &str = r#"json@1"#;
     pub const MSGPACK_1: &str = r#"msgpack@1"#;

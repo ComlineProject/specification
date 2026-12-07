@@ -1,6 +1,6 @@
 package catalog
 
-encodings: {
+wire: {
 	"comline.packed@1": {
 		kind:        "format"
 		title:       "packed"

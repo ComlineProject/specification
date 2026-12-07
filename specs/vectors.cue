@@ -110,7 +110,7 @@ package conformance
 
 #Handshake2Reason:
 	"malformed" | "handshake_version" | "exchange_mismatch" |
-	"package_mismatch" | "encoding_mismatch" | "line_mismatch" |
+	"package_mismatch" | "wire_mismatch" | "line_mismatch" |
 	"same_version_differs" | "newer_consumer" | "unknown_protocol"
 
 #Handshake2Side: "initiator" | "responder"
@@ -137,7 +137,7 @@ package conformance
 	exchange!:   "offer" | "symmetric"
 	package_id!: #Hash128
 	version!:    #Handshake2Version
-	encodings!: [...close({
+	wire!: [...close({
 		kind!:       "format" | "envelope" | "handshake"
 		param_hash!: #Hash128
 	})]

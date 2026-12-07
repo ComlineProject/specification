@@ -187,8 +187,10 @@ formats and envelopes ship vectors in this format, and `comline conformance --im
 drives their implementations over this protocol. While Comline is in its
 early days (0.x), a minor version may change anything, and the change is
 named in the pull request that makes it. The ops protocol keeps its own
-number (`protocol: 1` in a `version` reply), under which ops and reply
-fields are only ever added.
+number (`protocol: 2` in a `version` reply), under which ops and reply
+fields are only ever added. Protocol 2 (spec 0.17) renamed protocol 1's
+envelope names: the `version` reply's `framings`, the `framing` input field and
+the `comline2_*` ops.
 
 What an implementation answers, and how its answers are judged:
 
@@ -246,6 +248,9 @@ What an implementation answers, and how its answers are judged:
     `request`, `response` and `peer_refusal` inputs) is `"envelope"`, as is
     the `version` reply's `framings`. Framing now means only the stream prefix
     (`stream`), which keeps the word.
+  - The ops protocol is **2** (`protocol: 2` in a `version` reply): protocol 1
+    promised only additions, and the `version` reply's `framings`, the
+    `framing` input field and the `comline2_*` ops are renamed.
   - A reply's envelope (the outcome byte `00`/`01`/`02` and what follows) is
     the **outcome**: feature and op `envelope` are `outcome`, so
     `vectors/envelope.json` is `vectors/outcome.json` and its cases
@@ -277,13 +282,22 @@ What an implementation answers, and how its answers are judged:
     `handshake-1/check-reject-framing` is `check-reject-envelope`, and
     `handshake-2/reject-comline1-frame` is `reject-handshake1-frame`.
   - Ops: `comline2_message` and `comline2_negotiate` are `handshake2_message`
-    and `handshake2_negotiate`; a `handshake2_message` hello's encodings take
-    `kind` `"envelope"`.
+    and `handshake2_negotiate`. In a `comline.handshake@2` message the hello's
+    `encodings` is `wire`, its entries' `kind` `"framing"` is `"envelope"`, and
+    the refusal reason `encoding_mismatch` is `wire_mismatch` (cases
+    `handshake-2/offer-wire-mismatch` and
+    `handshake-2/verdict-refuse-wire_mismatch`, formerly
+    `offer-encoding-mismatch` and `verdict-refuse-encoding_mismatch`); the
+    bytes of the kind and the reason don't change.
   - Benches: `benches/framings.json` is `benches/envelopes.json` (its
     `framings` key `envelopes`, its ids `envelope/...`), `benches/comline2.json`
     `benches/handshake2.json` (ids `handshake2/...`), and `connection.json`'s
     and `handshake.json`'s `framing` is `envelope`.
-  - The umbrella over formats, envelopes and handshakes is the **wire**: the
+  - The umbrella over formats, envelopes and handshakes is the **wire**. The
+    catalog's `encodings` (in CUE, `catalog/encodings.cue`, now
+    `catalog/wire.cue`, and `catalog/gen/catalog.json`) is `wire`, and in the
+    crate `Encoding` is `WireEntry`, `ENCODINGS` `WIRE`, the `encoding`
+    module and function `wire`. The
     guarantees and fact `encoding_agreement` and `encoding_conformance` are
     `wire_agreement` and `wire_conformance` (a guarantee's `comes_from`
     `"encoding"` is `"wire"`, `Origin::Wire` in the crate), and a chain's

@@ -7,7 +7,7 @@
       "op": "handshake2_message",
       "input": {
         "message": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -67,7 +67,7 @@
       "op": "handshake2_message",
       "input": {
         "message": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -138,7 +138,7 @@
       "op": "handshake2_message",
       "input": {
         "message": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -184,7 +184,7 @@
       "op": "handshake2_message",
       "input": {
         "message": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -243,7 +243,7 @@
       "op": "handshake2_message",
       "input": {
         "message": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -301,7 +301,7 @@
       "op": "handshake2_message",
       "input": {
         "message": {
-          "encodings": [],
+          "wire": [],
           "exchange": "offer",
           "package_id": "0123456789abcdef0123456789abcdef",
           "protocols": [],
@@ -484,12 +484,12 @@
       "bytes": "434f0203010400"
     },
     {
-      "id": "handshake-2/verdict-refuse-encoding_mismatch",
+      "id": "handshake-2/verdict-refuse-wire_mismatch",
       "op": "handshake2_message",
       "input": {
         "message": {
           "refuse": {
-            "reason": "encoding_mismatch",
+            "reason": "wire_mismatch",
             "side": "initiator"
           }
         },
@@ -634,7 +634,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -759,7 +759,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -886,7 +886,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -1010,7 +1010,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -1093,7 +1093,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -1220,7 +1220,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -1344,7 +1344,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -1427,7 +1427,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -1551,7 +1551,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -1679,7 +1679,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -1812,7 +1812,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -1895,7 +1895,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -2011,7 +2011,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -2113,7 +2113,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -2235,7 +2235,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -2312,11 +2312,11 @@
       "bytes": "434f020100eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee00030000030011111111111111111111111111111111012222222222222222222222222222222202333333333333333333333333333333330200000200a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a00300010201000100b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0020001"
     },
     {
-      "id": "handshake-2/offer-encoding-mismatch",
+      "id": "handshake-2/offer-wire-mismatch",
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -2376,7 +2376,7 @@
         "reply": {
           "message": {
             "refuse": {
-              "reason": "encoding_mismatch",
+              "reason": "wire_mismatch",
               "side": "responder"
             }
           },
@@ -2384,7 +2384,7 @@
         },
         "result": {
           "refused": {
-            "reason": "encoding_mismatch",
+            "reason": "wire_mismatch",
             "side": "responder"
           }
         },
@@ -2397,7 +2397,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -2478,7 +2478,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -2559,7 +2559,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -2640,7 +2640,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -2741,7 +2741,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -2844,7 +2844,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -2950,7 +2950,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -3033,7 +3033,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -3139,7 +3139,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -3243,7 +3243,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -3344,7 +3344,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -3404,7 +3404,7 @@
         "reply": null,
         "result": {
           "refused": {
-            "reason": "encoding_mismatch",
+            "reason": "wire_mismatch",
             "side": "responder"
           }
         },
@@ -3417,7 +3417,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -3497,7 +3497,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -3565,7 +3565,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -3646,7 +3646,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -3727,7 +3727,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -3829,7 +3829,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -3933,7 +3933,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -4040,7 +4040,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -4147,7 +4147,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -4254,7 +4254,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -4340,7 +4340,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -4445,7 +4445,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
@@ -4527,7 +4527,7 @@
       "op": "handshake2_negotiate",
       "input": {
         "local": {
-          "encodings": [
+          "wire": [
             {
               "kind": "format",
               "param_hash": "11111111111111111111111111111111"
