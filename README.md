@@ -7,7 +7,7 @@ names they share. A runtime, a third-party format, envelope or handshake, or a
 tool implements against this repository, and pins it like any other
 dependency. Comline's own runtimes do the same.
 
-Version: **0.16** ([`VERSION`](VERSION)). While Comline is in its early days
+Version: **0.17** ([`VERSION`](VERSION)). While Comline is in its early days
 (0.x), a minor version may change anything, and the change is named in the
 pull request that makes it and in [the changes](#changes) below.
 
@@ -234,6 +234,83 @@ What an implementation answers, and how its answers are judged:
 
 ### Changes
 
+- **0.17:** the envelope rename (core#341, the
+  [Envelopes proposal](https://comlineproject.github.io/docs/proposals/envelopes/)),
+  a full rename with no aliases kept for the old names:
+  - The layer called framing is the **envelope**, in prose, facts, fields and
+    keys: a profile's and a fact's `kind`/`applies_to` `"framing"` is
+    `"envelope"`, the catalog's sets `framings` and `framing_facts` are
+    `envelopes` and `envelope_facts` (`sets::ENVELOPES`,
+    `sets::ENVELOPE_FACTS`, `Kind::Envelope` in the crate), and the
+    conformance field `"framing"` (in `handshake`, `handshake_check`,
+    `request`, `response` and `peer_refusal` inputs) is `"envelope"`, as is
+    the `version` reply's `framings`. Framing now means only the stream prefix
+    (`stream`), which keeps the word.
+  - A reply's envelope (the outcome byte `00`/`01`/`02` and what follows) is
+    the **outcome**: feature and op `envelope` are `outcome`, so
+    `vectors/envelope.json` is `vectors/outcome.json` and its cases
+    `outcome/*`; the `*-without-envelope` cases are `*-without-outcome`.
+  - Wire names: `datagram@1`, `@2`, `@3` (and `@4`, unbuilt) are
+    `comline.call@1` to `@4`; `comline@1` and `comline@2` are
+    `comline.handshake@1` and `@2`; `packed@1` is `comline.packed@1`.
+    `jsonrpc@1`, `json@1` and `msgpack@1`, and `jsonrpc@1`'s aliases, keep
+    their names. The aliases `datagram` and `comline.datagram` are removed.
+    Every renamed encoding has a `frozen_as` with its old name
+    (`comline.call@1` keeps `datagram`), since core's stored IR keeps the old
+    spellings until a later IR format step; a frozen spelling is no longer
+    required to be an alias, and isn't accepted as one: the new
+    `sets.frozen` (`sets::FROZEN`, and `thaw` in the crate) maps each to its
+    wire name, and `resolve` no longer reads it.
+  - Profiles: `profiles/datagram@N.json` are `profiles/comline.call@N.json`,
+    `profiles/comline@N.json` `profiles/comline.handshake@N.json`, and
+    `profiles/packed@1.json` `profiles/comline.packed@1.json`.
+  - Feature ids and vector files: `framing-datagram`, `framing-datagram2`,
+    `framing-datagram3` and `framing-jsonrpc` are `envelope-call1`,
+    `envelope-call2`, `envelope-call3` and `envelope-jsonrpc`; `envelope` is
+    `outcome`; `handshake` is `handshake-1` and `handshake-comline2`
+    `handshake-2`. `format-packed` and `sizes-packed` keep their names. Case
+    ids follow their feature, and those that named a datagram follow the
+    name: `handshake/json-datagram` is `handshake-1/json-call1`
+    (`msgpack-call1`, `msgpack-call2`, `packed-call2`, `packed-call3`),
+    `name-hash/datagram@N` and `name-hash/packed@1` are
+    `name-hash/comline.call@N` and `name-hash/comline.packed@1`,
+    `handshake-1/check-reject-framing` is `check-reject-envelope`, and
+    `handshake-2/reject-comline1-frame` is `reject-handshake1-frame`.
+  - Ops: `comline2_message` and `comline2_negotiate` are `handshake2_message`
+    and `handshake2_negotiate`; a `handshake2_message` hello's encodings take
+    `kind` `"envelope"`.
+  - Benches: `benches/framings.json` is `benches/envelopes.json` (its
+    `framings` key `envelopes`, its ids `envelope/...`), `benches/comline2.json`
+    `benches/handshake2.json` (ids `handshake2/...`), and `connection.json`'s
+    and `handshake.json`'s `framing` is `envelope`.
+  - The umbrella over formats, envelopes and handshakes is the **wire**: the
+    guarantees and fact `encoding_agreement` and `encoding_conformance` are
+    `wire_agreement` and `wire_conformance` (a guarantee's `comes_from`
+    `"encoding"` is `"wire"`, `Origin::Wire` in the crate), and a chain's
+    cause kind `encoding` is `wire`. Diagnostic codes:
+    `unverified::encoding-agreement` and `unverified::encoding-conformance` are
+    `unverified::wire-agreement` and `unverified::wire-conformance`,
+    `connection::unsupported-encoding` and `connection::encoding-mismatch`
+    `connection::unsupported-wire` and `connection::wire-mismatch`, and core's
+    `config::encoding{,-name,-profile}`,
+    `validation::reverse-calls-need-framing` and
+    `validation::format-doesnt-fit-framing` are
+    `config::wire-declaration{,-name,-profile}`,
+    `validation::reverse-calls-need-envelope` and
+    `validation::format-doesnt-fit-envelope`.
+  - The compiler cases write `config.idp` as it now is: the handshake and a
+    package's own declarations move under `wire`
+    (`wire = { format, envelope, handshake = { name, ... }, declares = { ... } }`,
+    `kind = "envelope"`), `wire.framing` is `wire.envelope`, `@framing` is
+    `@envelope` and `settings.annotations.framing`
+    `settings.annotations.envelope`. The `connection` cases
+    `comline1-datagram3-refused` and `comline2-datagram2-refused` are
+    `handshake1-call3-refused` and `handshake2-call2-refused`.
+  - Frames don't change, but bytes that hash a name do: the `name-hash` cases
+    of the renamed names, the `handshake-1` cases (frames carry the format's
+    and envelope's name hashes), and the `handshake-2` cases whose parameter
+    hashes cover the encodings' names. Their bytes here are still the old
+    names' until the Rust reference re-blesses them.
 - **0.16:** guarantee chains in the compiler cases (core#314, core#222;
   core#224): a protocol's `chains`, optional, state for a guarantee it gives
   up the path to each cause, package by package: the `hops` in the full
