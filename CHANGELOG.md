@@ -4,6 +4,16 @@ What each version of the Comline specification ([`VERSION`](VERSION))
 changes, newest first. While Comline is in its early days (0.x), a minor
 version may change anything; see [the spec](README.md#the-spec).
 
+## 0.21
+
+Roles: the catalog names the wire features a kind of implementation answers
+for, and `features.json` carries them as its `role`, which langsframew 0.9
+reads. The first is `protocol-core`, the shared runtime core: the name hash,
+the handshakes, outcomes, the envelopes and stream framing, without the codecs
+(`format-*`) and their sizes (`sizes-*`), which are its host's. A subject
+naming it in a claims report shows those as not applicable, rather than
+missing. A subject in `specs/report.cue` gains an optional `role`.
+
 ## 0.20
 
 `features.json` and the new `codegen.json` are langsframew

@@ -29,7 +29,8 @@ will read it.
   features, with stable ids:
   `name-hash`, `handshake-1`, `outcome`, `envelope-call1`, `envelope-call2`,
   `envelope-call3`, `handshake-2`, `envelope-jsonrpc`, `stream`, `format-json`, `format-msgpack`,
-  `format-packed`, `sizes-packed`, `sizes-msgpack` and `sizes-json`.
+  `format-packed`, `sizes-packed`, `sizes-msgpack` and `sizes-json`. Its
+  `role` names the ones a kind of implementation answers for.
 - [`codegen.json`](codegen.json), generated from the catalog: the language
   features a generator implements, which each generator's claims are made
   against: `structs`, `enums`, `unions`, `protocols`, `envelope-call3`, ...
@@ -268,6 +269,13 @@ A claim's `level` says how far its evidence got, on the ladder
 
 Each feature's `requires` is the level a claim needs to be proven: `passes`
 for every feature, for now.
+
+An implementation that answers for part of the wire only names its role in its
+report (`"role": "protocol-core"`, the shared runtime core that leaves the
+codecs to its host). The catalog says which features a role has
+([`catalog/roles.cue`](catalog/roles.cue)); the others don't apply to it, and
+an observatory shows them so rather than as missing. A feature in the role that
+it doesn't implement is still `unsupported`.
 
 Each runtime keeps its claims (`support/<runtime>.json`) and the report the
 check writes (`reports/<runtime>.json`) in its own repository, in the formats
