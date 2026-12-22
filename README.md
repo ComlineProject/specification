@@ -7,7 +7,7 @@ names they share. A runtime, a third-party format, envelope or handshake, or a
 tool implements against this repository, and pins it like any other
 dependency. Comline's own runtimes do the same.
 
-Version: **0.20** ([`VERSION`](VERSION)). While Comline is in its early days
+Version: **0.21** ([`VERSION`](VERSION)). While Comline is in its early days
 (0.x), a minor version may change anything, and the change is named in the
 pull request that makes it and in [the changes](#changes) below.
 
@@ -239,6 +239,11 @@ What an implementation answers, and how its answers are judged:
 
 ### Changes
 
+- **0.21:** a support claim may name what fuzzes its feature, `fuzzed_by`:
+  keys of the runtime's own fuzz report (its fuzz targets, and its property
+  tests as `proptest/<property>`), which the report carries. An observatory
+  grants the `fuzzed` level only when they ran clean, in a fuzz report at most
+  30 days older than the claim. See [Support, and its proof](#support-and-its-proof).
 - **0.20:** `features.json` and the new `codegen.json` are langsframew
   0.7 catalogs of the `comline` project: each names its `project`, a feature
   renamed by 0.17 lists its former ids in `replaces` (`outcome` replaces
@@ -558,6 +563,13 @@ A claim's `level` says how far its evidence got, on the ladder
   An observatory checks this one: the claim names its targets in
   `fuzzed_by`, and they must have run with no findings in a fuzz report at
   most 30 days older than the claim.
+
+A runtime names them in its support file, per claim: `fuzzed_by`, the fuzz
+targets and property tests (`proptest/<property>`) of its own fuzz report that
+exercise the feature. Its check copies them into the report, and reports a
+supported claim that names any at `fuzzed`; one that names none stays at
+`passes`. The level is what the runtime claims, and an observatory lowers it
+when the fuzz report doesn't bear it out.
 
 Each feature's `requires` is the level a claim needs to be proven: `passes`
 for every feature, for now.
