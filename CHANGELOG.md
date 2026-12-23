@@ -6,9 +6,9 @@ version may change anything; see [the spec](README.md#the-spec).
 
 ## 0.22
 
-`stream`: the default frame limit is 65,535 bytes on a target whose sizes are
-16 bits (AVR), where 16 MiB can't be stated (runtime#196). It stays 16 MiB in
-every other runtime, and no vector changes.
+`stream`: the default frame limit is 32,767 bytes on a target whose sizes are
+16 bits (AVR), where 16 MiB can't be stated and an allocation can be no larger
+(runtime#196). It stays 16 MiB in every other runtime, and no vector changes.
 
 ## 0.21
 
