@@ -4,6 +4,20 @@ What each version of the Comline specification ([`VERSION`](VERSION))
 changes, newest first. While Comline is in its early days (0.x), a minor
 version may change anything; see [the spec](README.md#the-spec).
 
+## 0.23
+
+A constant, an error after `!` and a validator are named by the rule for types
+(core#298): by a name the schema declares or a `use` brings in, or by a path
+from a name in scope or a root. So `common::LIMIT` works after
+`use package::common`, and a bare `LIMIT` doesn't. The `references` group gains
+48 cases, and three refusals are stated:
+
+- a path from a name in scope to nothing (`types::Nowhere`) is
+  `reference::not-in-scope`, a type's too;
+- two errors of one name, both thrown in one schema, are
+  `reference::defined-twice`, whichever way the functions write them;
+- so is a thrown error with the name of something the schema declares.
+
 ## 0.22
 
 `stream`: the default frame limit is 32,767 bytes on a target whose sizes are
