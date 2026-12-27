@@ -1026,7 +1026,7 @@
         "stream": {
             "status": "stable",
             "title": "stream framing",
-            "description": "frames on a byte stream (TCP, a pipe): each behind a u32 little-endian length prefix, refused over the limit, by default 16 MiB (16777216 bytes) in every runtime",
+            "description": "frames on a byte stream (TCP, a pipe): each behind a u32 little-endian length prefix, refused over the limit, by default 16 MiB (16777216 bytes) in every runtime, or 32767 bytes where a size is 16 bits",
             "requires": "passes"
         },
         "envelope-jsonrpc": {
@@ -1264,6 +1264,25 @@
             "title": "single characters",
             "description": "`char`: one Unicode scalar value",
             "requires": "generates"
+        }
+    },
+    "roles": {
+        "protocol-core": {
+            "status": "stable",
+            "title": "protocol core",
+            "description": "the shared runtime core that a language's runtime binds to: handshakes, envelopes, outcomes and stream framing. The codecs, and the sizes of what they write, are its host's",
+            "since": "0.21",
+            "features": [
+                "name-hash",
+                "handshake-1",
+                "handshake-2",
+                "outcome",
+                "envelope-call1",
+                "envelope-call2",
+                "envelope-call3",
+                "envelope-jsonrpc",
+                "stream"
+            ]
         }
     },
     "sets": {

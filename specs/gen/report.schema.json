@@ -8,8 +8,8 @@
         },
         "FuzzKey": {
             "type": "string",
-            "description": "A key of the runtime's fuzz report: a fuzz target, or `proptest/` and a\nproperty test.",
-            "pattern": "^(proptest/)?[A-Za-z0-9_.-]+$"
+            "description": "A key of the runtime's fuzz report: a fuzz target, or `proptest/` and a\nproperty test's name, which may be a sentence.",
+            "pattern": "^([A-Za-z0-9_.-]+|proptest/.+)$"
         },
         "ProvenClaim": {
             "description": "A claim, with the cases that prove it and how far that evidence got\n(`level`, of the catalog's ladder). Only a partial one lists failing cases.\n`fuzzed_by` is the support claim's, copied: an observatory grants `fuzzed`\nonly when those keys ran clean in the runtime's fuzz report.",
@@ -172,6 +172,10 @@
                     "name": {
                         "type": "string",
                         "description": "The runtime's language: `rust`, `typescript`"
+                    },
+                    "role": {
+                        "type": "string",
+                        "description": "The catalog's role it fills (`features.json`), when it answers for\npart of the wire only."
                     }
                 },
                 "required": [

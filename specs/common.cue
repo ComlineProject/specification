@@ -14,8 +14,8 @@ package conformance
 #CaseId: =~"^[a-z0-9.@_-]+/[a-z0-9.@_-]+$"
 
 // A key of the runtime's fuzz report: a fuzz target, or `proptest/` and a
-// property test.
-#FuzzKey: =~"^(proptest/)?[A-Za-z0-9_.-]+$"
+// property test's name, which may be a sentence.
+#FuzzKey: =~"^([A-Za-z0-9_.-]+|proptest/.+)$"
 
 // A wire format's or an envelope's name, versioned or not, namespaced or not.
 #WireName: =~"^[a-z0-9._-]+(@[0-9]+)?$"

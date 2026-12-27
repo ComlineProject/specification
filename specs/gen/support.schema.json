@@ -93,8 +93,8 @@
         },
         "FuzzKey": {
             "type": "string",
-            "description": "A key of the runtime's fuzz report: a fuzz target, or `proptest/` and a\nproperty test.",
-            "pattern": "^(proptest/)?[A-Za-z0-9_.-]+$"
+            "description": "A key of the runtime's fuzz report: a fuzz target, or `proptest/` and a\nproperty test's name, which may be a sentence.",
+            "pattern": "^([A-Za-z0-9_.-]+|proptest/.+)$"
         }
     },
     "type": "object",
