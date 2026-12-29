@@ -218,6 +218,10 @@
                     "severity": "error"
                 },
                 {
+                    "code": "config::reserved-dependency-name",
+                    "severity": "error"
+                },
+                {
                     "code": "import::bare-own-schema-path",
                     "severity": "error"
                 },
