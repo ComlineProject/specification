@@ -162,6 +162,7 @@ import "github.com/comlineproject/specification/catalog"
 	close({code!: "bounds::unbounded", severity!: "error"}),
 	close({code!: "bounds::unbounded-depth", severity!: "error"}),
 	close({code!: "settings::forbidden", severity!: "error"}),
+	close({code!: "config::reserved-dependency-name", severity!: "error"}),
 	close({code!: "import::bare-own-schema-path", severity!: "error"}),
 	close({code!: "import::unresolved", severity!: "error"}),
 	close({code!: "reference::not-in-scope", severity!: "error"}),
