@@ -4,6 +4,15 @@ What each version of the Comline specification ([`VERSION`](VERSION))
 changes, newest first. While Comline is in its early days (0.x), a minor
 version may change anything; see [the spec](README.md#the-spec).
 
+## 0.30
+
+A generator feature, `connection-sets`: a package puts its protocols in named sets
+with `@connection = <set>`, and each set gets a connection of its own in the
+generated code, on the wire `connections` in `config.idp` gives it, else the
+package's (core#300). A generator states whether it supports them, so a package with
+sets is refused by one that doesn't, and never generated with one connection for all
+of its protocols. Nothing on the wire changes.
+
 ## 0.29
 
 A `comline.handshake@2` Hello says what each wire number stands for (core#440).
