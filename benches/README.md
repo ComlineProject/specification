@@ -69,8 +69,7 @@ request id and outcome, the payload left as the bytes it was written as:
 decoding those into values is a format's work, which `formats.json` measures.
 For `jsonrpc@1` that means the outcome is parsed (`jsonrpc`, `id`, and which
 of `result` and `error` it has), and `result` is only checked to be one
-well-formed JSON value and handed on as its text, not parsed into values. In
-Rust that's `serde_json`'s `RawValue`.
+well-formed JSON value and handed on as its text, not parsed into values.
 
 ## `handshake.json`
 
