@@ -86,7 +86,7 @@ For a build that **succeeds**:
   - **`acknowledged`**, where the case asserts it: for each guarantee listed,
     the **`scope`** it was acknowledged at, `protocol` (the protocol's own
     `@waives`, which wins where both say) or `package` (`config.idp`'s
-    `waives`, which core freezes with the protocol as `waives_package`), and
+    `waives`, which core freezes with the protocol as `package_waivers`), and
     the **`reason`** shown for it. A guarantee not listed isn't asserted. Only a guarantee given up is listed.
   - **`chains`**, where the case asserts them: the path to each cause of a
     guarantee given up, package by package ([chains](#chains), below). For a
